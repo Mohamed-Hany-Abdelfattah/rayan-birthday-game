@@ -186,7 +186,8 @@ footer{color:#9d8ad1;font-weight:700;font-size:13px;margin-top:30px;position:rel
 </style>
 </head>
 <body>
-<button id="musicBtn" title="الموسيقى">🔊</button>
+<button id="musicBtn" title="الموسيقى: أغنية ريّان الهادية 🎵">🔊</button>
+<audio id="songAudio" src="rayan-photos/rayan-song.mp3" preload="auto" loop></audio>
 
 <!-- ============ 1. MAGICAL INVITATION ============ -->
 <section id="invitation" class="screen active">
@@ -373,7 +374,7 @@ footer{color:#9d8ad1;font-weight:700;font-size:13px;margin-top:30px;position:rel
       <div class="wish-msg" id="wishMsg">🎉 عيد ميلاد سعيد يا ريّان! 🎉<br>🎂 Happy Birthday Rayan! 🎂</div>
       <button class="big-btn" id="blowBtn">💨 انفخ الشموع!</button>
       <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="small-btn" id="songBtn">🎶 شغّل أغنية عيد الميلاد</button>
+        <button class="small-btn" id="songBtn">🎶 شغّل أغنية ريّان الهادية</button>
         <button class="small-btn" id="fireBtn">🎆 ألعاب نارية تاني!</button>
         <button class="small-btn" id="replayBtn">🔁 العب اللعبة من الأول</button>
       </div>
@@ -454,13 +455,30 @@ function sfxHurt(){if(!AC||muted)return;const t=AC.currentTime;tone(mf(62),t,.15
 function sfxFanfare(){if(!AC||muted)return;const t=AC.currentTime;[72,76,79,84,88,91].forEach((n,i)=>{tone(mf(n),t+i*.1,.22,'triangle',.11);tone(mf(n-12),t+i*.1,.22,'sine',.07);});}
 function sfxGift(){if(!AC||muted)return;const t=AC.currentTime;[79,84,88,91,96].forEach((n,i)=>tone(mf(n),t+i*.07,.18,'sine',.1));}
 function sfxGameOver(){if(!AC||muted)return;const t=AC.currentTime;[62,60,57,53].forEach((n,i)=>tone(mf(n),t+i*.22,.3,'triangle',.12));}
-function playHappyBirthday(){
-  initAudio(); if(!AC)return;
-  const seq=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,1.75],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,1.75],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,1.75],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,2]];
-  let t=AC.currentTime+.05;
-  seq.forEach(([n,d])=>{tone(mf(n),t,d*.42,'triangle',.14);tone(mf(n+12),t,d*.42,'sine',.05);t+=d*.42;});
+/* 🎵 أغنية ريّان — ملف MP3 مخفّض الصوت (-18dB) */
+const songAudio=$('songAudio');
+songAudio.volume=0.16;
+function playSong(){
+  if(muted)return;
+  try{ songAudio.currentTime=0; const pr=songAudio.play(); if(pr&&pr.catch)pr.catch(()=>{}); }catch(e){}
 }
-$('musicBtn').onclick=()=>{initAudio();muted=!muted;$('musicBtn').textContent=muted?'🔇':'🔊';if(master)master.gain.value=muted?0:.9;};
+function stopSong(){ try{ songAudio.pause(); }catch(e){} }
+function playHappyBirthday(){
+  initAudio();
+  if(AC&&!muted){
+    const seq=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,1.75],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,1.75],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,1.75],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,2]];
+    let t=AC.currentTime+.05;
+    seq.forEach(([n,d])=>{tone(mf(n),t,d*.42,'triangle',.14);tone(mf(n+12),t,d*.42,'sine',.05);t+=d*.42;});
+  }
+  playSong();
+}
+$('musicBtn').onclick=()=>{
+  initAudio();
+  muted=!muted;
+  $('musicBtn').textContent=muted?'🔇':'🔊';
+  if(master)master.gain.value=muted?0:.9;
+  if(muted)stopSong(); else playSong();
+};
 
 /* invitation deco */
 (function(){
