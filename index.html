@@ -434,19 +434,7 @@ function tone(freq,t,dur,type,vol){
 function initAudio(){
   if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);}catch(e){}}
   if(AC&&AC.state==='suspended')AC.resume();
-  if(AC)startMusic();
-}
-const MELODY=[72,76,79,76,74,79,84,79,77,81,84,81,79,76,72,76,74,76,79,84,81,79,76,74];
-const BASS=[48,53,55,50];
-function startMusic(){
-  if(musicTimer||!AC)return;
-  musicTimer=setInterval(()=>{
-    if(muted||!AC)return;
-    const t=AC.currentTime+.03;
-    tone(mf(MELODY[musicStep%MELODY.length]),t,.24,'triangle',.055);
-    if(musicStep%4===0)tone(mf(BASS[(musicStep/4)%4|0]),t,.5,'sine',.05);
-    musicStep++;
-  },265);
+  ensureSongPlaying();
 }
 function sfxCoin(){if(!AC||muted)return;const t=AC.currentTime;tone(mf(95),t,.09,'square',.06);tone(mf(100),t+.07,.16,'square',.06);}
 function sfxJump(){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(280,t);o.frequency.exponentialRampToValueAtTime(660,t+.16);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(master);o.start(t);o.stop(t+.2);}
@@ -458,10 +446,13 @@ function sfxGameOver(){if(!AC||muted)return;const t=AC.currentTime;[62,60,57,53]
 /* 🎵 أغنية ريّان — ملف MP3 مخفّض الصوت (-18dB) */
 const songAudio=$('songAudio');
 songAudio.volume=0.16;
-function playSong(){
-  if(muted)return;
-  try{ songAudio.currentTime=0; const pr=songAudio.play(); if(pr&&pr.catch)pr.catch(()=>{}); }catch(e){}
+function ensureSongPlaying(){
+  if(muted||!songAudio)return;
+  if(songAudio.paused||songAudio.ended){
+    try{ songAudio.currentTime=0; const pr=songAudio.play(); if(pr&&pr.catch)pr.catch(()=>{}); }catch(e){}
+  }
 }
+function playSong(){ ensureSongPlaying(); }
 function stopSong(){ try{ songAudio.pause(); }catch(e){} }
 function playHappyBirthday(){
   initAudio();
@@ -1839,6 +1830,8 @@ function updateAdventureTick(){
   if(paused||levelDone){}
 }
 requestAnimationFrame(loop);
+/* 🎵 أغنية ريّان من أول تفاعل (بدل الموسيقى المرسومة بالكود) */
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>ensureSongPlaying(),{passive:true}));
 addEventListener('resize',()=>{if($('finaleScreen').classList.contains('active'))sizeParty();});
 </script>
 </body>
